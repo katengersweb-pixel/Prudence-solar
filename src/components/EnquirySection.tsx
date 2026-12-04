@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Mail, MapPin, ArrowRight, CheckCircle2, Clock, Building2, Navigation, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowRight, CheckCircle2, Clock, Building2, Navigation, ExternalLink, AlertCircle } from 'lucide-react';
 import { CONTACT_INFO, OFFICES } from '../data/solarData';
+import { sendEnquiryEmail, buildMailtoFallbackUrl, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
 import type { EnquiryFormData } from '../types';
 import './EnquirySection.css';
 
@@ -41,6 +42,8 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [needsActivation, setNeedsActivation] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
@@ -64,47 +67,51 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
     } else if (!/^[0-9+\s-]{10,14}$/.test(formData.phone.trim())) {
       errs.phone = 'Please enter a valid 10-digit mobile number';
     }
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errs.email = 'Please enter a valid email address';
+    }
     if (!formData.location) errs.location = 'Please select your location';
 
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
+  const buildSubmissionFields = (): Record<string, string> => ({
+    'Full Name': formData.fullName.trim(),
+    'Mobile Number': formData.phone.trim(),
+    'Customer Email': formData.email?.trim() || 'Not provided',
+    'Location': formData.location,
+    'Property Category': formData.propertyCategory || 'Individual Residential Villa',
+    'Average Monthly Power Bill': formData.monthlyBill?.trim() || 'Not specified',
+    'Estimated Solar Capacity': formData.solarCapacity?.trim() || 'Not specified',
+    'Rooftop Structure Type': formData.rooftopType || 'RCC Flat Concrete Terrace',
+    'Specific Inquiries / Notes': formData.message?.trim() || 'No additional notes'
+  });
+
+  const enquirySubject = `New Site Inspection: ${formData.fullName.trim() || 'Customer'} (${formData.location})`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
+    setSubmitError('');
+    setNeedsActivation(false);
     setIsSubmitting(true);
 
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'ec7a7b44-4526-4093-89b9-52242092a9ad';
+    const result = await sendEnquiryEmail({
+      subject: enquirySubject,
+      replyTo: formData.email,
+      fields: buildSubmissionFields()
+    });
 
-    const submissionData = new FormData();
-    submissionData.append('access_key', accessKey);
-    submissionData.append('subject', `☀️ New Site Inspection: ${formData.fullName} (${formData.location})`);
-    submissionData.append('from_name', 'Prudence Solar Website');
-    submissionData.append('Full Name', formData.fullName);
-    submissionData.append('Mobile Number', formData.phone);
-    submissionData.append('Location in Andhra Pradesh', formData.location);
-    submissionData.append('Property Category', formData.propertyCategory || 'Individual Residential Villa');
-    submissionData.append('Average Monthly Power Bill', formData.monthlyBill || 'Not specified');
-    submissionData.append('Estimated Solar Capacity', formData.solarCapacity || 'Not specified');
-    submissionData.append('Rooftop Structure Type', formData.rooftopType || 'RCC Flat Concrete Terrace');
-    submissionData.append('Specific Inquiries / Notes', formData.message || 'No additional notes');
+    setIsSubmitting(false);
 
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: submissionData
-      });
-      const data = await response.json();
-      if (!data.success) {
-        console.warn('Web3Forms response:', data);
-      }
-    } catch (err) {
-      console.warn('Form submission email dispatch error:', err);
-    } finally {
-      setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else if (result.needsActivation) {
+      setNeedsActivation(true);
+    } else {
+      setSubmitError(result.message);
     }
   };
 
@@ -112,7 +119,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
     e.preventDefault();
     const cleanPhone = CONTACT_INFO.phones[0].replace(/[^0-9]/g, '');
     const lines = [
-      '☀️ *Prudence Solar - Free Site Inspection Inquiry*',
+      '☀️ *Prudence Solar (Prudence Industries Pvt. Limited) - Free Site Inspection Inquiry*',
       '',
       `*Full Name:* ${formData.fullName.trim() || 'Not specified'}`,
       `*Mobile Number:* ${formData.phone.trim() || 'Not specified'}`,
@@ -201,7 +208,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               <span className="channel-label">Registered Company</span>
               <span className="channel-company-name">{CONTACT_INFO.companyName}</span>
               <span className="channel-subtext">
-                Solar & Scientific Solutions • Tier-1 Photovoltaic Engineering
+                Prudence Solar &amp; Scientific Solutions • Tier-1 Photovoltaic Engineering
               </span>
             </div>
           </div>
@@ -375,7 +382,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                   </div>
 
                   {/* Rooftop Structure Type */}
-                  <div className="form-field-group full-width">
+                  <div className="form-field-group">
                     <label htmlFor="rooftopType" className="field-label">
                       Rooftop Structure Type
                     </label>
@@ -393,6 +400,22 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                     </select>
                   </div>
 
+                  {/* Email Address (Optional) */}
+                  <div className="form-field-group">
+                    <label htmlFor="customerEmail" className="field-label">
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      id="customerEmail"
+                      type="email"
+                      placeholder="e.g. name@example.com"
+                      value={formData.email || ''}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className={`form-input ${errors.email ? 'has-error' : ''}`}
+                    />
+                    {errors.email && <span className="field-error">{errors.email}</span>}
+                  </div>
+
                   {/* Specific Inquiries / Notes */}
                   <div className="form-field-group full-width">
                     <label htmlFor="message" className="field-label">
@@ -408,6 +431,37 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                     />
                   </div>
                 </div>
+
+                {needsActivation && (
+                  <div className="form-status-banner activation-banner" role="alert">
+                    <AlertCircle size={18} className="status-banner-icon" />
+                    <div className="status-banner-text">
+                      <strong>One-Time Email Activation Required</strong>
+                      <span>
+                        An activation link has been sent to <strong>{TARGET_ENQUIRY_EMAIL}</strong>.
+                        Please check your Inbox &amp; Spam folder and click <strong>Activate Form</strong>{' '}
+                        once so all website queries arrive directly in your email.
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {submitError && (
+                  <div className="form-status-banner error-banner" role="alert">
+                    <AlertCircle size={18} className="status-banner-icon" />
+                    <div className="status-banner-text">
+                      <strong>Could not send automatically</strong>
+                      <span>{submitError}</span>
+                      <a
+                        href={buildMailtoFallbackUrl(enquirySubject, buildSubmissionFields())}
+                        className="status-mailto-link"
+                      >
+                        <Mail size={14} />
+                        <span>Send via Your Email App to {TARGET_ENQUIRY_EMAIL}</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* Two Action Buttons: Submit Inquiry and Send via WhatsApp */}
                 <div className="form-buttons-row">

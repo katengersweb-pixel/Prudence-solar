@@ -310,6 +310,55 @@
   text-align: center;
 }
 
+.form-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.form-status-banner.error-banner {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+}
+
+.form-status-banner.activation-banner {
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+}
+
+.status-banner-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.status-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-mailto-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.status-mailto-link:hover {
+  color: var(--green);
+}
+
 /* Success Banner */
 .submission-success-banner {
   padding: 36px 20px;

@@ -49,7 +49,7 @@ export const SuryaGharSection: React.FC<SuryaGharSectionProps> = ({ onEnquireCli
               <p className="surya-description">
                 The <strong>PM Surya Ghar: Muft Bijli Yojana</strong> aims to promote rooftop solar
                 and help households reduce electricity bills with direct government subsidy support
-                up to ₹78,000. Prudence Solar handles complete installation, paperwork, and DISCOM net-metering.
+                up to ₹78,000. Prudence Solar (Prudence Industries Pvt. Limited) handles complete installation, paperwork, and DISCOM net-metering.
               </p>
 
               <div className="surya-cta-group">

@@ -57,60 +57,46 @@
   box-shadow: 0 2px 10px rgba(16, 43, 80, 0.25);
 }
 
-/* Infinite Loop Marquee */
+/* Infinite Interactive Marquee */
 .gallery-loop-wrapper {
   position: relative;
   width: 100%;
   overflow: hidden;
   padding: 10px 0 24px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
 }
 
+.gallery-loop-wrapper.is-dragging {
+  cursor: grabbing;
+}
+
+.gallery-loop-wrapper.is-dragging .gallery-image-card {
+  cursor: grabbing;
+}
+
+.gallery-loop-wrapper.is-dragging .gallery-image-overlay {
+  opacity: 0;
+}
+
 .gallery-loop-track {
   display: flex;
-  gap: 24px;
+  gap: 0;
   width: max-content;
   user-select: none;
+  will-change: transform;
 }
 
 .gallery-loop-group {
   display: flex;
   gap: 24px;
+  padding-right: 24px;
   flex-shrink: 0;
-  animation: galleryLoopScroll 48s linear infinite;
-  will-change: transform;
-}
-
-.gallery-loop-track.reverse-direction .gallery-loop-group {
-  animation-name: galleryLoopScrollReverse;
-}
-
-/* Pause on hover, mobile touch, or when Lightbox is active */
-.gallery-loop-wrapper:hover .gallery-loop-group,
-.gallery-loop-wrapper.is-paused .gallery-loop-group,
-body:has(.lightbox-backdrop) .gallery-loop-group {
-  animation-play-state: paused;
-}
-
-/* Forward: stream content continuously in an endless seamless loop */
-@keyframes galleryLoopScroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(calc(-100% - 24px));
-  }
-}
-
-/* Reverse: stream towards right */
-@keyframes galleryLoopScrollReverse {
-  0% {
-    transform: translateX(calc(-100% - 24px));
-  }
-  100% {
-    transform: translateX(0);
-  }
 }
 
 /* Portrait Image Cards - Pure Authentic Photo View */
@@ -140,6 +126,9 @@ body:has(.lightbox-backdrop) .gallery-loop-group {
   object-fit: cover;
   object-position: center 25%;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

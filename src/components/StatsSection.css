@@ -138,79 +138,149 @@
 
 @media (max-width: 768px) {
   .stats-section {
-    padding-top: 48px;
-    padding-bottom: 48px;
+    padding-top: 38px;
+    padding-bottom: 38px;
+  }
+
+  .stats-section .section-header {
+    margin-bottom: 24px;
   }
 
   .stats-main-heading {
-    font-size: 1.95rem;
+    font-size: 1.75rem;
   }
 
   .stats-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    max-width: 440px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 100%;
   }
 
   .stat-column {
-    padding: 24px 20px;
+    padding: 16px 10px;
+    border-radius: 14px;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .stat-icon-container {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    margin-bottom: 10px;
+  }
+
+  .stat-card-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .stat-value-wrap {
+    margin-bottom: 4px;
   }
 
   .stat-number {
-    font-size: 2.35rem;
+    font-size: 1.85rem;
+  }
+
+  .stat-suffix {
+    font-size: 1.3rem;
+  }
+
+  .stat-label {
+    font-size: 0.84rem;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .stat-accent-bar {
+    width: 26px;
+    height: 2px;
+    margin-bottom: 0;
+  }
+
+  .stat-desc-text {
+    display: none;
   }
 }
 
 @media (max-width: 480px) {
   .stats-section {
-    padding-top: 38px;
-    padding-bottom: 38px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .stats-section .section-header {
+    margin-bottom: 18px;
   }
 
   .stats-main-heading {
-    font-size: 1.65rem;
+    font-size: 1.48rem;
+  }
+
+  .stats-grid {
+    gap: 8px;
   }
 
   .stat-column {
-    padding: 20px 16px;
-    border-radius: 16px;
+    padding: 14px 6px;
+    border-radius: 12px;
   }
 
   .stat-icon-container {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    margin-bottom: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .stat-card-icon {
+    width: 18px;
+    height: 18px;
   }
 
   .stat-number {
-    font-size: 2.15rem;
-  }
-
-  .stat-suffix {
     font-size: 1.5rem;
   }
 
-  .stat-label {
-    font-size: 0.98rem;
-    margin-bottom: 10px;
+  .stat-suffix {
+    font-size: 1.08rem;
   }
 
-  .stat-desc-text {
-    font-size: 0.82rem;
+  .stat-label {
+    font-size: 0.74rem;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .stat-accent-bar {
+    width: 22px;
+    margin-bottom: 0;
   }
 }
 
 @media (max-width: 375px) {
   .stats-main-heading {
-    font-size: 1.48rem;
+    font-size: 1.38rem;
+  }
+
+  .stats-grid {
+    gap: 6px;
+  }
+
+  .stat-column {
+    padding: 12px 5px;
   }
 
   .stat-number {
-    font-size: 1.95rem;
+    font-size: 1.35rem;
   }
 
   .stat-suffix {
-    font-size: 1.4rem;
+    font-size: 1rem;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
   }
 }

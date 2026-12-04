@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
     setIsSolutionsDropdownOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      const headerOffset = 64;
+      const headerOffset = 70;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
       window.scrollTo({
@@ -70,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
           href="#hero"
           className="brand-logo-link"
           onClick={(e) => { e.preventDefault(); scrollTo('hero'); }}
-          aria-label="Prudence Solar & Scientific Solutions - Home"
+          aria-label="Prudence Solar & Scientific Solutions - Prudence Industries Pvt. Limited - Home"
         >
           <div className="brand-header-lockup">
             <img
@@ -83,6 +83,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
             <div className="brand-header-text">
               <span className="brand-header-name">PRUDENCE</span>
               <span className="brand-header-company">SOLAR &amp; SCIENTIFIC SOLUTIONS</span>
+              <span className="brand-header-legal">Prudence Industries Pvt. Limited</span>
               <span className="brand-header-tagline">
                 <span className="tagline-sci">Inspired by Science.</span>{' '}
                 <span className="tagline-sun">Powered by Sun.</span>

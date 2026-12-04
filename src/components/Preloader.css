@@ -97,6 +97,19 @@
   }
 }
 
+/* Corporate Entity Name */
+.preloader-company-name {
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin-top: 20px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  animation: preloaderTaglineFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+}
+
 /* Tagline */
 .preloader-tagline {
   color: var(--solar-yellow);
@@ -105,7 +118,7 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-align: center;
-  margin-top: 22px;
+  margin-top: 6px;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   animation: preloaderTaglineFadeIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.18s backwards;
 }
@@ -235,9 +248,14 @@ body.preloader-active {
     padding: 18px;
   }
 
+  .preloader-company-name {
+    font-size: 0.85rem;
+    margin-top: 16px;
+  }
+
   .preloader-tagline {
     font-size: 0.92rem;
-    margin-top: 18px;
+    margin-top: 4px;
   }
 
   .solar-progress-track {

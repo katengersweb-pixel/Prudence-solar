@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { X, CheckCircle2, ArrowRight, ShieldCheck, Zap, Mail } from 'lucide-react';
 import { PRODUCTS } from '../data/solarData';
+import { sendEnquiryEmail, buildMailtoFallbackUrl, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
 import './QuoteModal.css';
 
 interface QuoteModalProps {
@@ -16,20 +17,38 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 }) => {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [solution, setSolution] = useState(defaultSolution || 'Quality Solar Panels');
   const [city, setCity] = useState('');
   const [monthlyBill, setMonthlyBill] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [needsActivation, setNeedsActivation] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (defaultSolution) setSolution(defaultSolution);
   }, [defaultSolution]);
 
+  const handleClose = React.useCallback(() => {
+    if (isSuccess) {
+      setIsSuccess(false);
+      setFullName('');
+      setPhone('');
+      setEmail('');
+      setCity('');
+      setMonthlyBill('');
+    }
+    setError('');
+    setNeedsActivation(false);
+    setSendFailed(false);
+    onClose();
+  }, [isSuccess, onClose]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -39,9 +58,19 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
+
+  const quoteSubject = `New Solar Quote Request: ${fullName.trim() || 'Customer'} (${city.trim() || 'Location'})`;
+  const quoteFields: Record<string, string> = {
+    'Full Name': fullName.trim(),
+    'Phone Number': phone.trim(),
+    'Customer Email': email.trim() || 'Not provided',
+    'Interested Solution': solution,
+    'City / Location': city.trim(),
+    'Monthly Electricity Bill': monthlyBill.trim() || 'Not specified'
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,39 +78,38 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
       setError('Please fill in your name, phone number, and city.');
       return;
     }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address or leave it blank.');
+      return;
+    }
 
     setError('');
+    setNeedsActivation(false);
+    setSendFailed(false);
     setIsSubmitting(true);
 
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'ec7a7b44-4526-4093-89b9-52242092a9ad';
+    const result = await sendEnquiryEmail({
+      subject: quoteSubject,
+      replyTo: email,
+      fields: quoteFields
+    });
 
-    const submissionData = new FormData();
-    submissionData.append('access_key', accessKey);
-    submissionData.append('subject', `☀️ New Solar Quote Request: ${fullName} (${city})`);
-    submissionData.append('from_name', 'Prudence Solar Website Modal');
-    submissionData.append('Full Name', fullName);
-    submissionData.append('Phone Number', phone);
-    submissionData.append('Interested Solution', solution);
-    submissionData.append('City / Location', city);
-    submissionData.append('Monthly Electricity Bill', monthlyBill || 'Not specified');
+    setIsSubmitting(false);
 
-    try {
-      await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: submissionData
-      });
-    } catch (err) {
-      console.warn('Quote modal dispatch error:', err);
-    } finally {
-      setIsSubmitting(false);
+    if (result.ok) {
       setIsSuccess(true);
+    } else if (result.needsActivation) {
+      setNeedsActivation(true);
+    } else {
+      setSendFailed(true);
+      setError(result.message);
     }
   };
 
   return (
-    <div className="quote-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="quote-modal-backdrop" onClick={handleClose} role="dialog" aria-modal="true">
       <div className="quote-modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="quote-modal-close" onClick={onClose} aria-label="Close quote modal">
+        <button className="quote-modal-close" onClick={handleClose} aria-label="Close quote modal">
           <X size={20} />
         </button>
 
@@ -91,7 +119,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
             <h3 className="quote-success-title">Quotation Request Received!</h3>
             <p className="quote-success-desc">
               Thank you, <strong>{fullName}</strong>. Your customized quotation request for <strong>{solution}</strong> has been
-              sent directly to <strong>solar@prudencescientific.com</strong>. Our senior solar technician will reach out to you at{' '}
+              sent directly to <strong>{TARGET_ENQUIRY_EMAIL}</strong>. Our senior solar technician will reach out to you at{' '}
               <strong>{phone}</strong> today.
             </p>
             <div className="quote-next-steps">
@@ -102,7 +130,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 <Zap size={16} /> Direct Subsidy Estimate
               </div>
             </div>
-            <button onClick={onClose} className="btn-primary quote-close-btn">
+            <button onClick={handleClose} className="btn-primary quote-close-btn">
               Done
             </button>
           </div>
@@ -116,7 +144,28 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               </p>
             </div>
 
-            {error && <div className="quote-error-banner">{error}</div>}
+            {needsActivation && (
+              <div className="quote-activation-banner" role="alert">
+                <strong>One-time activation required:</strong> Please open{' '}
+                <strong>{TARGET_ENQUIRY_EMAIL}</strong> (Inbox or Spam) and click{' '}
+                <strong>Activate Form</strong> once so website queries arrive automatically.
+              </div>
+            )}
+
+            {error && (
+              <div className="quote-error-banner" role="alert">
+                <div>{error}</div>
+                {sendFailed && (
+                  <a
+                    href={buildMailtoFallbackUrl(quoteSubject, quoteFields)}
+                    className="quote-mailto-fallback"
+                  >
+                    <Mail size={14} />
+                    <span>Send via Email App to {TARGET_ENQUIRY_EMAIL}</span>
+                  </a>
+                )}
+              </div>
+            )}
 
             <div className="quote-form-grid">
               <div className="modal-field">
@@ -172,13 +221,24 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 />
               </div>
 
-              <div className="modal-field full-width">
+              <div className="modal-field">
                 <label className="modal-label">Average Monthly Bill (₹, Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. ₹3,500 / month"
                   value={monthlyBill}
                   onChange={(e) => setMonthlyBill(e.target.value)}
+                  className="modal-input"
+                />
+              </div>
+
+              <div className="modal-field">
+                <label className="modal-label">Email Address (Optional)</label>
+                <input
+                  type="email"
+                  placeholder="e.g. name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="modal-input"
                 />
               </div>

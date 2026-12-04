@@ -73,12 +73,14 @@ export const Preloader: React.FC = () => {
         <div className="preloader-logo-card">
           <img
             src="/assets/logo/prudence-logo.png"
-            alt="Prudence Solar & Scientific Solutions Logo"
+            alt="Prudence Solar & Scientific Solutions - Prudence Industries Pvt. Limited Logo"
             className="preloader-logo-img"
             width="260"
             height="90"
           />
         </div>
+
+        <p className="preloader-company-name">Prudence Industries Pvt. Limited</p>
 
         {/* Brand Tagline */}
         <p className="preloader-tagline">

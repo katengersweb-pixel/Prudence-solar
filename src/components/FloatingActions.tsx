@@ -55,7 +55,7 @@ export const FloatingActions: React.FC = () => {
               </div>
               <div>
                 <h4 className="call-popup-title">Call Solar Experts</h4>
-                <span className="call-popup-company">Prudence Industries Pvt. Ltd.</span>
+                <span className="call-popup-company">Prudence Industries Pvt. Limited</span>
               </div>
             </div>
             <button
@@ -119,8 +119,8 @@ export const FloatingActions: React.FC = () => {
         type="button"
         onClick={() => setIsCallModalOpen((prev) => !prev)}
         className={`floating-btn call-btn ${isCallModalOpen ? 'active' : ''}`}
-        title="Call Prudence Industries (+91 9515969797 / +91 9390445571)"
-        aria-label="Call Prudence Industries"
+        title="Call Prudence Industries Pvt. Limited (+91 9515969797 / +91 9390445571)"
+        aria-label="Call Prudence Industries Pvt. Limited"
       >
         <Phone size={20} />
         <span className="floating-btn-tooltip">Call Solar Experts</span>

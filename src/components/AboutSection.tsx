@@ -25,9 +25,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onLearnMoreClick }) 
             <h2 className="about-title">Your Trusted Partner in Solar Energy</h2>
 
             <p className="about-description">
-              Prudence Solar & Scientific Solutions delivers high-quality solar products, expert
-              installation and reliable after-sales support to help you achieve a cleaner, greener
-              and more cost-effective future.
+              <strong>Prudence Solar &amp; Scientific Solutions</strong> (<strong>Prudence Industries Pvt. Limited</strong>)
+              delivers high-quality solar products, expert installation and reliable after-sales
+              support to help you achieve a cleaner, greener and more cost-effective future.
             </p>
 
             {/* 3 Pillars matching reference */}
