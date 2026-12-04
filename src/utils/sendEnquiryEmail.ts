@@ -26,6 +26,10 @@ export async function sendEnquiryEmail(
   const { subject, replyTo, fields } = options;
   const web3Key = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
   const cleanReplyTo = replyTo?.trim();
+  const safeReplyTo =
+    cleanReplyTo && cleanReplyTo.toLowerCase() !== TARGET_ENQUIRY_EMAIL.toLowerCase()
+      ? cleanReplyTo
+      : undefined;
 
   try {
     if (web3Key) {
@@ -35,8 +39,8 @@ export async function sendEnquiryEmail(
         from_name: 'Prudence Solar & Scientific Solutions (Prudence Industries Pvt. Limited)',
         ...fields
       };
-      if (cleanReplyTo) {
-        payload.replyto = cleanReplyTo;
+      if (safeReplyTo) {
+        payload.replyto = safeReplyTo;
       }
 
       const response = await fetch(WEB3FORMS_ENDPOINT, {
@@ -73,8 +77,8 @@ export async function sendEnquiryEmail(
       _honey: '',
       ...fields
     };
-    if (cleanReplyTo) {
-      formSubmitPayload._replyto = cleanReplyTo;
+    if (safeReplyTo) {
+      formSubmitPayload._replyto = safeReplyTo;
     }
 
     const response = await fetch(FORMSUBMIT_AJAX_ENDPOINT, {
@@ -134,4 +138,38 @@ export function buildMailtoFallbackUrl(
   return `mailto:${TARGET_ENQUIRY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
     bodyLines.join('\n')
   )}`;
+}
+
+/**
+ * Triggers FormSubmit's standard non-AJAX HTML POST in a new tab so FormSubmit
+ * reliably displays any required verification step and dispatches the one-time
+ * activation email to solar@prudencescientific.com.
+ */
+export function submitStandardFormActivation(
+  subject: string,
+  fields: Record<string, string>
+): void {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = `https://formsubmit.co/${TARGET_ENQUIRY_EMAIL}`;
+  form.target = '_blank';
+  form.style.display = 'none';
+
+  const entries: Record<string, string> = {
+    _subject: subject,
+    _template: 'table',
+    ...fields
+  };
+
+  Object.entries(entries).forEach(([key, value]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, ArrowRight, ShieldCheck, Zap, Mail } from 'lucide-react';
+import { X, CheckCircle2, ArrowRight, ShieldCheck, Zap, Mail, ExternalLink } from 'lucide-react';
 import { PRODUCTS } from '../data/solarData';
-import { sendEnquiryEmail, buildMailtoFallbackUrl, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
+import { sendEnquiryEmail, buildMailtoFallbackUrl, submitStandardFormActivation, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
 import './QuoteModal.css';
 
 interface QuoteModalProps {
@@ -146,9 +146,19 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 
             {needsActivation && (
               <div className="quote-activation-banner" role="alert">
-                <strong>One-time activation required:</strong> Please open{' '}
-                <strong>{TARGET_ENQUIRY_EMAIL}</strong> (Inbox or Spam) and click{' '}
-                <strong>Activate Form</strong> once so website queries arrive automatically.
+                <div>
+                  <strong>One-time activation required:</strong> Check{' '}
+                  <strong>{TARGET_ENQUIRY_EMAIL}</strong> (Inbox, All Mail &amp; Spam) for{' '}
+                  <strong>Activate Form</strong>, or click below to complete activation in a new tab:
+                </div>
+                <button
+                  type="button"
+                  onClick={() => submitStandardFormActivation(quoteSubject, quoteFields)}
+                  className="quote-activate-btn"
+                >
+                  <ExternalLink size={14} />
+                  <span>Open FormSubmit Activation Page</span>
+                </button>
               </div>
             )}
 

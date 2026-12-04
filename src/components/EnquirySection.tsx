@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Mail, MapPin, ArrowRight, CheckCircle2, Clock, Building2, Navigation, ExternalLink, AlertCircle } from 'lucide-react';
 import { CONTACT_INFO, OFFICES } from '../data/solarData';
-import { sendEnquiryEmail, buildMailtoFallbackUrl, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
+import { sendEnquiryEmail, buildMailtoFallbackUrl, submitStandardFormActivation, TARGET_ENQUIRY_EMAIL } from '../utils/sendEnquiryEmail';
 import type { EnquiryFormData } from '../types';
 import './EnquirySection.css';
 
@@ -438,10 +438,27 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                     <div className="status-banner-text">
                       <strong>One-Time Email Activation Required</strong>
                       <span>
-                        An activation link has been sent to <strong>{TARGET_ENQUIRY_EMAIL}</strong>.
-                        Please check your Inbox &amp; Spam folder and click <strong>Activate Form</strong>{' '}
-                        once so all website queries arrive directly in your email.
+                        Check <strong>{TARGET_ENQUIRY_EMAIL}</strong> (Inbox, All Mail &amp; Spam)
+                        for the FormSubmit <strong>Activate Form</strong> email. If you do not see it,
+                        click below to complete FormSubmit activation in a new tab:
                       </span>
+                      <div className="status-banner-actions">
+                        <button
+                          type="button"
+                          onClick={() => submitStandardFormActivation(enquirySubject, buildSubmissionFields())}
+                          className="status-activate-btn"
+                        >
+                          <ExternalLink size={14} />
+                          <span>Open FormSubmit Activation Page</span>
+                        </button>
+                        <a
+                          href={buildMailtoFallbackUrl(enquirySubject, buildSubmissionFields())}
+                          className="status-mailto-link"
+                        >
+                          <Mail size={14} />
+                          <span>Or Send via Email App</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 )}

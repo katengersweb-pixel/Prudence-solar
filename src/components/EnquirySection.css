@@ -344,11 +344,37 @@
   gap: 4px;
 }
 
+.status-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.status-activate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background-color: var(--navy);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+}
+
+.status-activate-btn:hover {
+  background-color: var(--green);
+}
+
 .status-mailto-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
   font-weight: 700;
   color: var(--navy);
   text-decoration: underline;
